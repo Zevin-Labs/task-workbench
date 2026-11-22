@@ -50,7 +50,7 @@ function createFakeCtx() {
   }
 }
 
-test('wiring: apply() 注册任务/想法/复盘三类工具 + 复盘路由，复盘无写工具', async (t) => {
+test('wiring: apply() 注册任务/想法/复盘工具 + 金句路由，复盘/金句无写工具', async (t) => {
   const env = await loadPlugin()
   const fake = createFakeCtx()
   t.after(async () => {
@@ -120,6 +120,9 @@ test('wiring: UI 路由与 AI 工具共用 SQLite，Host 重新加载后数据�
 
   assert.equal((await call('GET', '/bootstrap')).initialized, false)
   const boot = await call('POST', '/init', {})
+  const emptyQuotes = await call('GET', '/quotes/today')
+  assert.equal(emptyQuotes.quote, null)
+  assert.equal(emptyQuotes.reason, 'empty')
   const created = await execute('tw_create', { title: '装配重载回归' })
   const task = created.data.task
   assert.equal((await call('GET', `/tasks/${task.id}`)).task.title, task.title)

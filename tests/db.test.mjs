@@ -4,7 +4,7 @@ import { DatabaseSync } from 'node:sqlite'
 import { mkdir, mkdtemp, readFile, readdir, rm, stat, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { WorkbenchDatabase } from '../lib/host/db.js'
+import { CORE_SCHEMA, WorkbenchDatabase } from '../lib/host/db.js'
 import { TaskService, userActor } from '../lib/host/service.js'
 
 async function makeEnv({ initialized = false } = {}) {
@@ -27,7 +27,7 @@ test('db: 初始化创建空库，完整 schema 可在重开后识别', async (t
   assert.equal(env.db.isInitialized(), false)
   env.db.init()
   assert.equal((await stat(env.db.file)).mode & 0o777, 0o600)
-  for (const table of ['tasks', 'ideas', 'reviews', 'write_log']) {
+  for (const table of ['tasks', 'ideas', 'reviews', 'write_log', 'quotes']) {
     assert.equal(env.db.handle.prepare(`SELECT COUNT(*) AS n FROM ${table}`).get().n, 0)
   }
   env.db.close()
@@ -73,7 +73,7 @@ test('db: 无工作台结构或只有版本标记的库明确报错，读取与�
 
 test('db: 缺少任一必需表或列时，不能误报已初始化', async (t) => {
   for (const [table, column] of [
-    ['meta', 'value'], ['tasks', 'note'], ['ideas', 'description'], ['reviews', 'text'], ['write_log', 'detail'],
+    ['meta', 'value'], ['tasks', 'note'], ['ideas', 'description'], ['reviews', 'text'], ['write_log', 'detail'], ['quotes', 'note'],
   ]) {
     for (const defect of ['table', 'column']) {
       const env = await makeEnv({ initialized: true })
@@ -162,4 +162,80 @@ test('db: 备份清理只删除本版本 SQLite 快照并保留旧文档', async
   await assert.rejects(stat(oldSnapshot), (error) => error.code === 'ENOENT')
   assert.equal(await readFile(oldMarkdown, 'utf8'), 'keep')
   assert.equal(await readFile(unrelated, 'utf8'), 'keep')
+})
+
+test('db: v1→v2 迁移保留旧数据、生成迁移快照并创建 quotes', async (t) => {
+  const env = await makeEnv()
+  t.after(env.cleanup)
+  await mkdir(env.settings.dataRoot, { recursive: true })
+  const existing = new DatabaseSync(env.db.file)
+  existing.exec(CORE_SCHEMA)
+  existing.prepare("INSERT INTO meta (meta_key, value) VALUES ('schema_version', '1')").run()
+  existing.prepare("INSERT INTO tasks (title, date, priority) VALUES ('迁移前任务', '2026-11-22', '重要不紧急')").run()
+  existing.prepare("INSERT INTO ideas (name, status, maturity, created, updated) VALUES ('迁移前想法', '待实现', '中', '2026-11-22', '2026-11-22')").run()
+  existing.close()
+
+  assert.equal(env.db.isInitialized(), true)
+  const conn = env.db.ensureInitialized()
+  assert.equal(env.db.readSchemaVersion(conn), '2')
+  assert.equal(conn.prepare('SELECT title FROM tasks').get().title, '迁移前任务')
+  assert.equal(conn.prepare('SELECT name FROM ideas').get().name, '迁移前想法')
+  assert.equal(conn.prepare('SELECT COUNT(*) AS n FROM quotes').get().n, 0)
+  const columns = conn.prepare("PRAGMA table_info('quotes')").all().map((column) => column.name)
+  assert.deepEqual(columns, ['id', 'text', 'collection', 'attribution', 'source_url', 'moods', 'topics', 'tone', 'note', 'active', 'created', 'updated'])
+  const backups = await readdir(join(env.db.backupDir, '2026-11-05'))
+  assert.ok(backups.some((name) => name.startsWith('migrate-v1-v2-') && name.endsWith('.sqlite')))
+})
+
+test('db: 已预建 quotes 的 v1 库可幂等迁移，不丢已导入数据', async (t) => {
+  const env = await makeEnv()
+  t.after(env.cleanup)
+  await mkdir(env.settings.dataRoot, { recursive: true })
+  const existing = new DatabaseSync(env.db.file)
+  existing.exec(CORE_SCHEMA)
+  existing.exec(`
+    CREATE TABLE quotes (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      text TEXT NOT NULL,
+      collection TEXT NOT NULL DEFAULT '',
+      attribution TEXT NOT NULL DEFAULT '',
+      source_url TEXT NOT NULL DEFAULT '',
+      moods TEXT NOT NULL DEFAULT '[]',
+      topics TEXT NOT NULL DEFAULT '[]',
+      tone TEXT NOT NULL DEFAULT '',
+      note TEXT NOT NULL DEFAULT '',
+      active INTEGER NOT NULL DEFAULT 1,
+      created TEXT NOT NULL,
+      updated TEXT NOT NULL
+    );
+  `)
+  existing.prepare("INSERT INTO meta (meta_key, value) VALUES ('schema_version', '1')").run()
+  existing.prepare("INSERT INTO quotes (text, moods, active, created, updated) VALUES ('预置金句', '[\"内耗\"]', 1, '2026-11-22', '2026-11-22')").run()
+  existing.close()
+
+  assert.equal(env.db.isInitialized(), true)
+  const conn = env.db.ensureInitialized()
+  assert.equal(env.db.readSchemaVersion(conn), '2')
+  assert.equal(conn.prepare('SELECT text FROM quotes').get().text, '预置金句')
+})
+
+test('db: v1 迁移遇到畸形 quotes 时回滚，版本保持 1', async (t) => {
+  const env = await makeEnv()
+  t.after(env.cleanup)
+  await mkdir(env.settings.dataRoot, { recursive: true })
+  const existing = new DatabaseSync(env.db.file)
+  existing.exec(CORE_SCHEMA)
+  existing.exec('CREATE TABLE quotes (id INTEGER PRIMARY KEY AUTOINCREMENT, text TEXT)')
+  existing.prepare("INSERT INTO meta (meta_key, value) VALUES ('schema_version', '1')").run()
+  existing.close()
+
+  assert.equal(env.db.isInitialized(), true)
+  assert.throws(() => env.db.ensureInitialized(), (error) => error.code === 'config-invalid' && /quotes/.test(error.message))
+  const raw = new DatabaseSync(env.db.file)
+  try {
+    assert.equal(raw.prepare("SELECT value FROM meta WHERE meta_key = 'schema_version'").get().value, '1')
+    assert.deepEqual(raw.prepare("PRAGMA table_info('quotes')").all().map((column) => column.name), ['id', 'text'])
+  } finally {
+    raw.close()
+  }
 })

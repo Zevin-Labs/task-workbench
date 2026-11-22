@@ -33,7 +33,7 @@ footer{margin-top:28px;font-size:13px;color:#6f7781}
 <body>
 <main>
 <h1>任务工作台 · 当前架构</h1>
-<p class="lead">本机单用户插件。一个 SQLite 数据库是任务、想法和复盘的唯一真源；界面与 AI 通过同一组领域 Service 读写。</p>
+<p class="lead">本机单用户插件。一个 SQLite 数据库是任务、想法、复盘和金句的唯一真源；界面与 AI 通过同一组领域 Service 读写。</p>
 
 <div class="note"><strong>版本说明：</strong>当前已发布版本 0.6.0 使用 SQLite；0.5.0 是历史 Markdown 版本。当前代码不读取或导入旧版 Markdown；首次初始化建立空数据库。</div>
 
@@ -47,7 +47,7 @@ footer{margin-top:28px;font-size:13px;color:#6f7781}
   <div class="arrow" aria-hidden="true">→</div>
   <article class="card">
     <h2>领域 Service</h2>
-    <p>TaskService · IdeaService · ReviewService</p>
+    <p>TaskService · IdeaService · ReviewService · QuoteService</p>
     <p>统一校验、权限、baseVersion、审计和错误返回。</p>
     <p>UI 与 AI 不绕过 Service 访问数据库。</p>
   </article>
@@ -66,6 +66,7 @@ footer{margin-top:28px;font-size:13px;color:#6f7781}
   <article class="card"><h3>tasks</h3><p>稳定序号 ID</p><p>标题、日期/时间区间、优先级、完成状态、备注</p></article>
   <article class="card"><h3>ideas</h3><p>稳定序号 ID</p><p>名称、描述、状态、成熟度、分类、日期</p></article>
   <article class="card"><h3>reviews</h3><p>类型 + 周期键</p><p>正文、更新时间；历史查询只读</p></article>
+  <article class="card"><h3>quotes</h3><p>稳定序号 ID</p><p>正文、分组/出处、场景/主题、启停；只由人管理</p></article>
   <article class="card"><h3>write_log</h3><p>业务写入审计</p><p>操作、领域、目标、actor、细节</p></article>
   <article class="card"><h3>meta</h3><p>内部元数据</p><p>schema_version 与领域版本号</p></article>
 </div>
