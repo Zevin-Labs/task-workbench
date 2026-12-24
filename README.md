@@ -15,7 +15,7 @@
 
 ## 快速开始
 
-**环境**：Node >= 24；DeepSeek Harness 版本需满足 `package.json` 里的 `engines.dsh`（当前为 `>=0.2.2-rc.1 <0.3.0`）。插件没有构建步骤，也没有运行时第三方依赖。
+**环境**：Node >= 24；DeepSeek Harness 版本需满足 `package.json` 里的 `engines.dsh`（当前为 `>=0.2.2-rc.1 <0.3.0 || 0.3.0-rc.1 || ^0.4.0-alpha.1`）。插件没有构建步骤，也没有运行时第三方依赖。
 
 **安装**（二选一）：
 

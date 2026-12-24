@@ -9,7 +9,7 @@ Thanks for taking a look. This is a small, dependency-free DeepSeek Harness plug
 
 ## Setup
 
-Requirements: Node 24+ and a DSH build matching `engines.dsh` (`>=0.2.2-rc.1 <0.3.0`).
+Requirements: Node 24+ and a DSH build matching `engines.dsh` (`>=0.2.2-rc.1 <0.3.0 || 0.3.0-rc.1 || ^0.4.0-alpha.1`).
 
 ```sh
 git clone https://github.com/Zevin-Labs/task-workbench.git
