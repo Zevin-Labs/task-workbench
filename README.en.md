@@ -8,7 +8,7 @@ All current data lives in one local SQLite database. The published npm 0.5.0 rel
 
 ## Current status
 
-The current published version is [npm 0.7.0](https://www.npmjs.com/package/dsh-task-workbench/v/0.7.0) / [GitHub Release v0.7.0](https://github.com/Zevin-Labs/task-workbench/releases/tag/v0.7.0), released on 2026-12-24. It adds a local quote library and single-line top-bar rotation alongside tasks, the idea pool, and daily/weekly/monthly reviews. The V3.0 product rules remain in place. It uses Node's built-in node:sqlite and stores the database as workbench.sqlite in the data root. Version 0.5.0 remains the historical Markdown release. Initialization creates an empty database and imports nothing. Legacy test data was privately archived; no machine path is documented.
+The current published version is [npm 0.8.0](https://www.npmjs.com/package/dsh-task-workbench/v/0.8.0) / [GitHub Release v0.8.0](https://github.com/Zevin-Labs/task-workbench/releases/tag/v0.8.0), released on 2026-12-24. It adds an overall UI zoom setting (80%–160%, 5% steps, default 130%, remembered per browser) and replaces the duplicated top-bar title with a floating capsule navigation bar, alongside the 0.7.0 local quote library, tasks, the idea pool, and daily/weekly/monthly reviews. The V3.0 product rules remain in place. It uses Node's built-in node:sqlite and stores the database as workbench.sqlite in the data root. Version 0.5.0 remains the historical Markdown release. Initialization creates an empty database and imports nothing. Legacy test data was privately archived; no machine path is documented.
 
 Requires Node >=24. The DSH engine range is in package.json. There is no build step or third-party runtime dependency.
 

@@ -2,7 +2,7 @@
 
 > 装在 DeepSeek Harness 里的本机任务工作台：管任务、攒想法、写日/周/月复盘，并在顶栏放一条自己整理的金句。数据只保存在你自己电脑上的一个 SQLite 文件里，插件运行时不访问外部服务，也不需要账号。
 
-[English README](README.en.md) · 当前发布版 [0.7.0](https://www.npmjs.com/package/dsh-task-workbench/v/0.7.0)（2026-12-24）；包含任务、想法池、日/周/月复盘与本地金句库。
+[English README](README.en.md) · 当前发布版 [0.8.0](https://www.npmjs.com/package/dsh-task-workbench/v/0.8.0)（2026-12-24）；包含任务、想法池、日/周/月复盘、本地金句库，以及可调节的界面缩放与悬浮胶囊导航。
 
 ## 它能做什么
 
